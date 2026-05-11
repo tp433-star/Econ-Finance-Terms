@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Economics Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0f1e35;
+    --navy-mid: #1a2f4a;
+    --navy-light: #243d5e;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f7f3ec;
+    --cream-dark: #ede6d6;
+    --text-dark: #1a1208;
+    --text-mid: #3d3120;
+    --text-muted: #7a6e5f;
+    --green: #2d7a4f;
+    --green-light: #e5f5ed;
+    --red: #9b2c2c;
+    --red-light: #fdeaea;
+    --amber: #8a5e00;
+    --amber-light: #fef6e0;
+    --card-h: 280px;
+  }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--navy);
+    color: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px;
+  }
+
+  /* Header */
+  .header {
+    width: 100%;
+    background: var(--navy-mid);
+    border-bottom: 1px solid rgba(201,168,76,0.25);
+    padding: 18px 24px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: rgba(247,243,236,0.55);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  /* Score bar */
+  .scorebar {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    max-width: 640px;
+    margin-top: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+  }
+  .score-know  { background: var(--green); transition: width 0.4s; }
+  .score-skip  { background: var(--gold); transition: width 0.4s; }
+  .score-nope  { background: var(--red); transition: width 0.4s; }
+
+  /* Score pills */
+  .scores {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 4px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    border: 1px solid transparent;
+  }
+  .pill:hover { opacity: 0.8; }
+  .pill.active { border-color: currentColor; }
+  .pill-know  { background: var(--green-light); color: var(--green); }
+  .pill-skip  { background: var(--amber-light); color: var(--amber); }
+  .pill-nope  { background: var(--red-light); color: var(--red); }
+  .pill-all   { background: rgba(255,255,255,0.08); color: var(--cream); }
+  .pill .dot  { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  /* Main area */
+  .main {
+    width: 100%;
+    max-width: 640px;
+    padding: 32px 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* Counter and nav */
+  .counter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .counter {
+    font-size: 13px;
+    color: rgba(247,243,236,0.5);
+    font-weight: 300;
+  }
+
+  .deck-label {
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--cream);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    transition: background 0.15s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.12); }
+
+  /* Card flip */
+  .card-scene {
+    width: 100%;
+    height: var(--card-h);
+    perspective: 1200px;
+    cursor: pointer;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 36px;
+    text-align: center;
+  }
+
+  .card-front {
+    background: var(--cream);
+    border: 2px solid var(--gold);
+  }
+
+  .card-front .card-tag {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .card-front .term {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(20px, 4vw, 30px);
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.25;
+  }
+
+  .card-front .hint {
+    position: absolute;
+    bottom: 16px;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+
+  .card-back {
+    background: var(--navy-light);
+    border: 2px solid rgba(201,168,76,0.4);
+    transform: rotateY(180deg);
+    overflow-y: auto;
+  }
+
+  .card-back .card-tag {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .card-back .definition {
+    font-size: clamp(13px, 2.5vw, 15px);
+    color: var(--cream);
+    line-height: 1.65;
+    font-weight: 300;
+    max-width: 520px;
+    overflow-y: auto;
+    max-height: 210px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201,168,76,0.3) transparent;
+    text-align: left;
+  }
+
+  /* Action buttons */
+  .actions {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .action-btn {
+    flex: 1;
+    max-width: 170px;
+    padding: 13px 10px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Source Serif 4', inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.12s, opacity 0.12s;
+  }
+
+  .action-btn:active { transform: scale(0.96); }
+  .action-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+  .action-btn .icon { font-size: 20px; }
+  .action-btn .label { font-size: 13px; font-weight: 500; }
+  .action-btn .key   { font-size: 10px; opacity: 0.6; letter-spacing: 0.3px; margin-top: 1px; }
+
+  .btn-know {
+    background: var(--green-light);
+    color: var(--green);
+    border-color: var(--green);
+  }
+  .btn-skip {
+    background: var(--amber-light);
+    color: var(--amber);
+    border-color: var(--amber);
+  }
+  .btn-nope {
+    background: var(--red-light);
+    color: var(--red);
+    border-color: var(--red);
+  }
+
+  /* Finished screen */
+  .finished {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 40px 20px;
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .finished h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--gold-light);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    width: 100%;
+  }
+
+  .result-box {
+    border-radius: 10px;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .result-box .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .result-box .lbl {
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .box-know { background: var(--green-light); color: var(--green); }
+  .box-skip { background: var(--amber-light); color: var(--amber); }
+  .box-nope { background: var(--red-light); color: var(--red); }
+
+  .restart-btn {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 36px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 0.3px;
+    transition: background 0.15s;
+  }
+  .restart-btn:hover { background: var(--gold-light); }
+
+  .deck-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .deck-opt-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--cream);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .deck-opt-btn:hover { background: rgba(255,255,255,0.14); }
+
+  .desc { font-size: 14px; color: rgba(247,243,236,0.6); line-height: 1.6; }
+
+  @media(max-width: 480px) {
+    .actions { gap: 8px; }
+    .action-btn .key { display: none; }
+    :root { --card-h: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Economics &amp; Finance Flashcards</h1>
+  <p class="subtitle" id="total-count">Loading cards...</p>
+
+  <div class="scorebar" id="scorebar" style="display:none">
+    <div class="score-know" id="bar-know" style="width:0%"></div>
+    <div class="score-skip" id="bar-skip" style="width:0%"></div>
+    <div class="score-nope" id="bar-nope" style="width:0%"></div>
+  </div>
+
+  <div class="scores">
+    <span class="pill pill-all active" id="pill-all" onclick="filterDeck('all')">
+      <span class="dot"></span>All <span id="cnt-all">0</span>
+    </span>
+    <span class="pill pill-know" id="pill-know" onclick="filterDeck('know')">
+      <span class="dot"></span>Know it <span id="cnt-know">0</span>
+    </span>
+    <span class="pill pill-skip" id="pill-skip" onclick="filterDeck('skip')">
+      <span class="dot"></span>Skipped <span id="cnt-skip">0</span>
+    </span>
+    <span class="pill pill-nope" id="pill-nope" onclick="filterDeck('nope')">
+      <span class="dot"></span>Study more <span id="cnt-nope">0</span>
+    </span>
+  </div>
+</div>
+
+<!-- Study area -->
+<div class="main" id="study-area">
+  <div class="counter-row">
+    <span class="counter" id="card-counter">Card 1 of 130</span>
+    <span class="deck-label" id="deck-label">Full deck</span>
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="shuffleDeck()">&#x21ba; Shuffle</button>
+      <button class="nav-btn" onclick="resetAll()">&#x2715; Reset</button>
+    </div>
+  </div>
+
+  <div class="card-scene" onclick="flipCard()" id="card-scene">
+    <div class="card" id="card">
+      <div class="card-face card-front">
+        <span class="card-tag">Term — click to reveal</span>
+        <span class="term" id="term-text">Loading…</span>
+        <span class="hint">Tap card to see definition</span>
+      </div>
+      <div class="card-face card-back">
+        <span class="card-tag">Definition</span>
+        <div class="definition" id="def-text">Definition goes here.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn btn-nope" onclick="mark('nope')" id="btn-nope">
+      <span class="icon">&#x2715;</span>
+      <span class="label">Study more</span>
+      <span class="key">Press 1</span>
+    </button>
+    <button class="action-btn btn-skip" onclick="mark('skip')" id="btn-skip">
+      <span class="icon">&#x2192;</span>
+      <span class="label">Skip</span>
+      <span class="key">Press 2</span>
+    </button>
+    <button class="action-btn btn-know" onclick="mark('know')" id="btn-know">
+      <span class="icon">&#x2713;</span>
+      <span class="label">Know it!</span>
+      <span class="key">Press 3</span>
+    </button>
+  </div>
+</div>
+
+<!-- Finished screen -->
+<div class="finished" id="finished-area">
+  <h2>&#x1F393; Deck complete!</h2>
+  <p class="desc">Here's how you did this round:</p>
+  <div class="results-grid">
+    <div class="result-box box-know">
+      <span class="num" id="final-know">0</span>
+      <span class="lbl">Know it</span>
+    </div>
+    <div class="result-box box-skip">
+      <span class="num" id="final-skip">0</span>
+      <span class="lbl">Skipped</span>
+    </div>
+    <div class="result-box box-nope">
+      <span class="num" id="final-nope">0</span>
+      <span class="lbl">Study more</span>
+    </div>
+  </div>
+  <p class="desc" id="finish-msg"></p>
+  <div class="deck-options">
+    <button class="deck-opt-btn" onclick="filterDeck('nope')">Study the ones I missed</button>
+    <button class="deck-opt-btn" onclick="filterDeck('skip')">Review skipped cards</button>
+    <button class="restart-btn" onclick="resetAll()">Start over (full deck)</button>
+  </div>
+</div>
+
+<script>
+const ALL_CARDS = [
+  {term:"Absorption costing",def:"A cost accounting method that allocates fixed overhead costs to each unit produced in the relevant period."},
+  {term:"Accounting",def:"The act or process of keeping records and financial accounts of all transactions."},
+  {term:"Accounts Receivable (AR)",def:"Money owed to a company by its debtors — typically from customers for products shipped or services rendered but not yet paid for."},
+  {term:"Accounts Payable (AP)",def:"Money a company owes to others (excluding shareholders or owners), such as vendors for parts and services received but not yet paid for."},
+  {term:"Accrued",def:"An amount accumulated over a period of time."},
+  {term:"Accrued Interest",def:"Interest that has accumulated since the principal investment, or since the previous compounding period."},
+  {term:"Activity-Based Costing",def:"A costing method that identifies activities in an organization and assigns the cost of each activity to all products/services according to actual consumption by each."},
+  {term:"Amortization",def:"The spreading out of payments over a period of time."},
+  {term:"Amortization of Loans",def:"The process of spreading a loan into a series of (usually fixed) payments over time, as shown in an amortization schedule."},
+  {term:"Amortization of Assets",def:"The allocation of the cost of intangible assets (e.g., patents) over their economic useful life, represented as expenses on the Income Statement."},
+  {term:"Allocated Cost",def:"A cost assigned to a specific cost object such as a product line, department, business unit, or program."},
+  {term:"Amortization Schedule",def:"A schedule that lists, for each payment period: the loan payment, interest paid, principal paid, and remaining balance."},
+  {term:"Analysis Period / Planning Horizon",def:"The time period considered for a present worth analysis — usually the time needed to accomplish the analyzed task or the life of the project."},
+  {term:"Annual Cost",def:"The cost per year of owning and operating an asset over its entire lifespan."},
+  {term:"Annuity Due",def:"Uniform cash flows that are beginning-of-period cash flows. Examples: lease, rent, insurance, and tuition payments."},
+  {term:"Assets",def:"Property owned by a company that has a quantified value."},
+  {term:"Average Costs",def:"Total cost divided by the number of units produced."},
+  {term:"Balance Sheet",def:"A standard financial report that summarizes all Assets, Liabilities, and Equity of a company as of a given date — a snapshot of financial position."},
+  {term:"Benefits",def:"Advantages gained as a result of a decision, action, or event. May be an increase in something positive (cash, morale) or decrease in something negative (costs, risks)."},
+  {term:"Benefit-Cost Ratio",def:"Present worth of benefits divided by present worth of costs. BCR = PW(benefits) / PW(costs)."},
+  {term:"Beta Distribution",def:"A probability distribution. In economic analysis the mean = (optimistic + 4×most likely + pessimistic) / 6."},
+  {term:"Book Costs",def:"Costs reflected in records and statements of a company that do not directly reflect actual cash payments."},
+  {term:"Break-Even Point",def:"The point at which total costs equal total benefits and profit equals zero. May be expressed as a sales dollar amount, volume, or period of time."},
+  {term:"Break-Even Analysis",def:"A form of sensitivity analysis often presented as a break-even chart, showing where revenue equals total costs."},
+  {term:"Capital Recovery Cost",def:"The equivalent uniform annual cost of the net capital expenditure, including both initial costs and salvage values."},
+  {term:"Capitalized Cost",def:"The present worth of cost when the analysis period is infinite."},
+  {term:"Cash Disbursement",def:"Cash payments made by a company during a specified period such as a quarter or year."},
+  {term:"Cash Flow Diagram",def:"A visual representation of cash flows in and out over a number of time periods."},
+  {term:"Cash Receipts",def:"Moneys received by a company during a specified period, such as a quarter or year."},
+  {term:"Cash Equivalents",def:"Short-term liquid investments that can readily be converted to cash in a short period of time without significant risk to their relative value."},
+  {term:"Compound Interest",def:"Interest on a deposit or loan that itself earns interest in later periods."},
+  {term:"Contribution Margin",def:"The amount a unit sale contributes to profit — typically Revenue per unit minus Variable Cost per unit."},
+  {term:"Costs",def:"An outlay, expenditure, or anything given up in order to obtain or accomplish something."},
+  {term:"Cost Indexing",def:"A method of using historical changes in costs to scale cost estimations. Cost at time B = Cost at time A × (Index at B / Index at A)."},
+  {term:"Cost of Capital",def:"The internal rate of return needed to make a capital project worthwhile — typically a weighted average cost of capital (WACC)."},
+  {term:"Current Assets",def:"Assets expected to convert to cash within the next 12 months through normal operations (e.g., cash, accounts receivable, inventory)."},
+  {term:"Current Cost",def:"The economic value of resources used or required now, regardless of how they appear in accounting statements."},
+  {term:"Current Expense",def:"An operating cost recognized in the present accounting period, typically associated with activities occurring within the current fiscal year."},
+  {term:"Current Liabilities",def:"Liabilities due within the next 12 months (e.g., accounts payable)."},
+  {term:"Current Ratio",def:"A liquidity ratio measuring a company's ability to pay short-term obligations. Current Ratio = Current Assets / Current Liabilities. Healthy range: 1.5–3.0."},
+  {term:"Debt-to-Equity Ratio (D/E)",def:"A measure of financial leverage showing the degree to which a company finances operations using debt vs. equity. D/E = Total Liabilities / Shareholder Equity."},
+  {term:"Decision Tree",def:"A decision support tool using a tree-like graph of decisions and their possible consequences, including chance events, resource costs, and outcomes."},
+  {term:"Depletion",def:"An accrual accounting technique used to allocate the cost of extracting natural resources such as timber, minerals, and oil from the earth."},
+  {term:"Depreciation (Accounting)",def:"The allocation of the cost of a tangible asset to expense periods within that asset's useful life, set based on a depreciation schedule."},
+  {term:"Depreciation (Economic)",def:"A measure of the decrease in the market value of an asset. May or may not be uniform and can be based on economic factors."},
+  {term:"Direct Costs",def:"Costs from activities that can be directly associated with the final product or service (e.g., direct material costs, direct labor costs)."},
+  {term:"Discounted Cash Flow (DCF)",def:"The analysis of cash flow that adjusts for the time value of money (TVM)."},
+  {term:"Discount Rate",def:"The interest rate used in financial analyses to convert future sums to a present value (or vice versa)."},
+  {term:"Dollar-Years",def:"A measure of how long and how much money is tied up — literally the economic footprint of capital over time. It is the area under a value-vs-time curve."},
+  {term:"Economics",def:"The study of how people and organizations make choices about using limited resources to produce, distribute, and consume goods and services."},
+  {term:"Economic Value",def:"The worth of a resource, action, or outcome based on its expected benefits, alternatives, and opportunity cost — not simply its purchase price or accounting value."},
+  {term:"End-of-Year Convention",def:"The practice of treating cash flows as if they occur at the end of a year."},
+  {term:"Engineering Economics",def:"The application of economic principles and quantitative analysis to evaluate engineering alternatives and support decisions about projects, systems, and investments over time."},
+  {term:"Equity",def:"The difference between the value of an asset and its associated liabilities. Equity = Assets − Liabilities. Also called Shareholder Equity."},
+  {term:"Equivalency",def:"The relative equality between differing cash flows based on the time value of money."},
+  {term:"Exact Economic Analysis Methods",def:"The four methods: Present Worth analysis, Annual Cash Flow Analysis, Rate of Return Analysis, and Benefit-Cost Ratio analysis."},
+  {term:"Expected Value",def:"The probability-weighted average of all possible values of a random variable."},
+  {term:"External Costs",def:"Costs that are external to the company and typically not used in pricing or business analysis (e.g., end-of-life disposal, environmental effects, social costs)."},
+  {term:"Factory Overhead",def:"Indirect costs incurred when a product is being produced (also called Manufacturing Overhead or Factory Burden). Allocated to production and included in COGS."},
+  {term:"Finance",def:"The study and management of money over time, including how funds are raised, invested, and allocated to create value while managing risk."},
+  {term:"Financial Statements",def:"Standard statements reported by companies summarizing financial status. The three main ones are: Balance Sheet, Income Statement, and Statement of Cash Flows."},
+  {term:"Fixed Asset",def:"Tangible assets NOT expected to convert to cash within the next 12 months (e.g., buildings, equipment, PP&E — property, plant, and equipment)."},
+  {term:"Fixed Costs",def:"Business costs that remain constant regardless of the volume of product or service produced — must be paid regardless of production levels."},
+  {term:"Fundamental Accounting Equation",def:"Assets = Liabilities + Equity. The foundational equation of double-entry bookkeeping."},
+  {term:"Future Value (FV)",def:"The value of an asset at a specified date in the future, based on an assumed rate of growth."},
+  {term:"Goodwill",def:"An intangible asset resulting from purchasing a business at a value higher than the fair value of all quantifiable assets minus liabilities (e.g., brand name, customer base, patents)."},
+  {term:"Income Statement",def:"A standard financial report summarizing all Income, COGS, Gross Profit, and Operating Expenses for a given period, resulting in Net Profit or Net Loss. Also called a P&L."},
+  {term:"Indirect Costs",def:"Costs from activities that CANNOT be directly associated with the final product or service (e.g., insurance, most utilities, SG&A, R&D)."},
+  {term:"Incremental Cost",def:"The difference in cost of one alternative compared to another alternative."},
+  {term:"Incremental Rate of Return",def:"An analysis of financial return where two competing investment opportunities involve different amounts of investment — applied to the difference in costs between the two."},
+  {term:"Intangible Assets",def:"Assets that are not physical in nature with a useful life greater than one year (e.g., trademarks, patents, customer lists, goodwill)."},
+  {term:"Intangible Benefits",def:"Benefits that CANNOT be quantified and measured in terms of money (e.g., reputation, morale, goodwill)."},
+  {term:"Intangible Costs",def:"Costs that are difficult or impossible to quantify and/or accurately assign to an identifiable source (e.g., lower employee morale, brand reputation damage)."},
+  {term:"Internal Costs",def:"Costs that are internal to the company and can typically be estimated and measured for pricing or profitability analysis (e.g., materials, labor, equipment, overhead)."},
+  {term:"Internal Rate of Return (IRR)",def:"The discount rate at which NPV = 0. On an investment, it is the interest rate earned on the un-recovered investment so that balance reaches zero after the last cash flow."},
+  {term:"Interest Payment",def:"A payment amount determined by the interest rate on an account and the remaining principal. Typical loan payments include both an interest payment and a principal payment."},
+  {term:"Nominal Interest Rate",def:"The annual interest rate without considering the effect of any compounding."},
+  {term:"Effective Interest Rate",def:"The annual interest rate taking into account the effect of any compounding during the year."},
+  {term:"Inventory",def:"Merchandise, raw materials, and work in process that a company has on hand and that is available for sale or will be used to produce saleable items."},
+  {term:"Inventory Turnover",def:"A measure of how effectively a company turns inventory into cash. Inventory Turns = COGS / Average Total Inventory. Measures how many times inventory is sold and replaced per year."},
+  {term:"JIT (Just-In-Time)",def:"An inventory management strategy that closely aligns delivery of inventory with production schedule to reduce inventory levels and increase efficiency."},
+  {term:"KPI (Key Performance Indicator)",def:"A measurable variable indicating how effectively a company, department, or team is managing a metric aligned with business objectives."},
+  {term:"Liquidity",def:"A measure of how quickly an asset can be converted to cash without risk of loss to its intrinsic value. Cash is the most liquid asset."},
+  {term:"Liabilities",def:"What a company owes to others (excluding its owners) — financial, legal, or material debts arising during business that the company must fulfill."},
+  {term:"Life-Cycle Cost",def:"All costs over the entire life of a product, structure, system, or service."},
+  {term:"Marginal Costs",def:"The costs associated with producing one more (the next) unit. A form of incremental cost specifically comparing the cost of making vs. not making one additional unit."},
+  {term:"MARR (Minimum Acceptable Rate of Return)",def:"The minimum rate of return on a project a company is willing to accept before starting, given its risk and the opportunity cost of forgoing other projects."},
+  {term:"Monte Carlo Simulation",def:"A technique used to understand the impact of risk and uncertainty in financial and forecasting models by simulating many possible outcomes."},
+  {term:"Net Present Worth (NPW)",def:"The present worth of benefits minus the present worth of costs. Same as Present Worth (PW) or Present Value (PV). The 'Net' reminds us that both benefits and costs are included."},
+  {term:"Non-Recurring Costs",def:"Extraordinary and/or one-time expenses not expected to recur (e.g., certain legal fees, acquisition costs, purchasing a new building, severance packages)."},
+  {term:"Opportunity Costs",def:"Benefits foregone when one alternative is chosen over another — the loss of potential gains from the path not taken."},
+  {term:"Owner's Equity",def:"The number of a company's assets that the company's owners have a claim to. One of two sources of funds for assets, alongside liabilities (debt)."},
+  {term:"Overhead",def:"Ongoing business expenses not directly attributed to producing a product or service."},
+  {term:"Payback Period",def:"The period of time required for a project's gains or other benefits to equal the project's cost. Usually measured in months."},
+  {term:"Prepaid Expense",def:"An expense paid for an asset in one period for use or consumption in a future period (e.g., prepaid insurance, equipment lease deposits). Shown as an asset on the balance sheet."},
+  {term:"Present Value (PV)",def:"The current value of a future sum of money or stream of cash flows given a specified rate of return."},
+  {term:"Present Worth (PW)",def:"The value of an asset in today's dollars. Equivalent to: Present Worth (PW), Net Present Worth (NPW), Present Value (PV or P), Net Present Value (NPV)."},
+  {term:"Present Worth Analysis",def:"An analysis method where alternatives are stated in terms of equivalent present worth."},
+  {term:"Principal Payment",def:"A payment toward the amount of principal owed. Typical loan payments include both a principal payment and an interest payment."},
+  {term:"Probability",def:"A measure quantifying the likelihood that events will occur, from 0 to 1 (or 0% to 100%)."},
+  {term:"Probability Distribution",def:"A function that describes the likelihood of obtaining possible values that a random variable can assume."},
+  {term:"Profit",def:"The net effect of all benefits minus all costs. If positive, it's a profit; if negative, it's a loss."},
+  {term:"Profitability",def:"A relative measure of a company's ability to produce a financial gain in relation to the size of the business."},
+  {term:"Profit Margin",def:"A ratio reflecting company profitability. Profit Margin = (Net Income / Total Revenue) × 100."},
+  {term:"Quick Assets",def:"The highly liquid portion of current assets that are cash or can be converted to cash very quickly without measurable loss in value (cash, cash equivalents, marketable securities, current A/R)."},
+  {term:"Quick Ratio",def:"The ratio of Quick Assets to Current Liabilities. Quick Ratio = Quick Assets / Current Liabilities. A stricter liquidity measure than the current ratio."},
+  {term:"Range of Estimates",def:"The difference between the lowest and the highest estimated values."},
+  {term:"Recurring Costs",def:"Typical ongoing and regular expenses during normal business operations."},
+  {term:"Replacement Value",def:"The amount an entity would have to pay to replace an asset at a given time."},
+  {term:"Retained Earnings",def:"The cumulative amount of profit a company has earned to date, minus any dividends or other distributions paid to investors."},
+  {term:"Risk",def:"A form of uncertainty in economic analysis where realistic probabilities can be assigned to each of the possible outcomes, even though the actual outcome is unknown."},
+  {term:"Salvage Value",def:"The value a company expects to receive in exchange for a capital asset at the end of its useful life."},
+  {term:"Sensitivity Analysis",def:"Analysis of resulting predictions based on variations to given inputs and assumptions — used to determine how much an input could change before a different alternative would be preferred."},
+  {term:"SG&A (Sales, General & Administrative)",def:"A category of overhead operating expenses on the income statement that includes non-production costs: sales and marketing expenses, salaries, and general overhead."},
+  {term:"Solvency",def:"A measure of a company's ability to pay off its long-term debts and financial obligations, including associated interest."},
+  {term:"Statement of Cash Flows",def:"A standard financial report that summarizes cash (and cash equivalents) flowing in and out of a company across a given period."},
+  {term:"Sunk Costs",def:"A cost that has already occurred and cannot be recovered. Sunk costs should NOT be considered during economic analysis as they cannot be recovered."},
+  {term:"Tangible Assets",def:"Assets with a quantifiable and finite monetary value that are typically physical in form."},
+  {term:"Tangible Benefits",def:"Benefits that can be quantified and measured, typically in terms of money (income, profit, savings, etc.)."},
+  {term:"Terminal Value",def:"The value a company expects to receive for a capital asset at the end of its use by the company, but before the end of its useful life."},
+  {term:"Time Value of Money (TVM)",def:"The concept that the value of money adjusts for variances in time based on an assumed interest rate — typically, present value of money is worth more than the same amount in the future."},
+  {term:"Transaction",def:"An event involving two parties and the exchange of money or the promise of money, typically for a product or service."},
+  {term:"Unearned Revenue",def:"A liability due to money received from customers for work not yet performed or a product not yet delivered."},
+  {term:"Variable Costs",def:"Business costs that vary depending upon the number of units produced."},
+  {term:"WACC (Weighted Average Cost of Capital)",def:"The company's cost of capital weighted by sources of capital (debt and equity) proportionately. WACC = (E/V)×Re + (D/V)×Rd×(1−Tc)."},
+  {term:"Working Capital",def:"Current Assets minus Current Liabilities. The part of capital not tied up in fixed assets or committed to meet current liabilities."},
+  {term:"YOY (Year-Over-Year)",def:"Comparison to values from the previous year. As a value: YOY = Current Year − Prior Year. As a percent: YOY% = YOY value / Prior Year value."}
+];
+
+let deck = [];
+let current = 0;
+let flipped = false;
+let scores = {know:0, skip:0, nope:0};
+let statusMap = {};
+let activeFilter = 'all';
+
+function initDeck(filter) {
+  flipped = false;
+  document.getElementById('card').classList.remove('flipped');
+
+  if (filter === 'all') {
+    deck = [...ALL_CARDS];
+  } else if (filter === 'know') {
+    deck = ALL_CARDS.filter(c => statusMap[c.term] === 'know');
+  } else if (filter === 'skip') {
+    deck = ALL_CARDS.filter(c => statusMap[c.term] === 'skip');
+  } else if (filter === 'nope') {
+    deck = ALL_CARDS.filter(c => statusMap[c.term] === 'nope');
+  }
+
+  current = 0;
+  document.getElementById('finished-area').style.display = 'none';
+  document.getElementById('study-area').style.display = 'flex';
+
+  if (deck.length === 0) {
+    document.getElementById('study-area').style.display = 'none';
+    document.getElementById('finished-area').style.display = 'flex';
+    document.getElementById('finish-msg').textContent = 'No cards in this category yet!';
+    return;
+  }
+
+  showCard();
+  updateUI();
+}
+
+function showCard() {
+  if (current >= deck.length) {
+    showFinished();
+    return;
+  }
+  const c = deck[current];
+  document.getElementById('term-text').textContent = c.term;
+  document.getElementById('def-text').textContent = c.def;
+  flipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  updateUI();
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function mark(action) {
+  if (current >= deck.length) return;
+  const c = deck[current];
+  const prev = statusMap[c.term];
+  if (prev) scores[prev]--;
+  statusMap[c.term] = action;
+  scores[action]++;
+  current++;
+  updateScorePills();
+  updateProgressBar();
+  showCard();
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  current = 0;
+  flipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  showCard();
+}
+
+function resetAll() {
+  scores = {know:0, skip:0, nope:0};
+  statusMap = {};
+  activeFilter = 'all';
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('pill-all').classList.add('active');
+  document.getElementById('deck-label').textContent = 'Full deck';
+  document.getElementById('finished-area').style.display = 'none';
+  document.getElementById('study-area').style.display = 'flex';
+  document.getElementById('scorebar').style.display = 'none';
+  initDeck('all');
+}
+
+function filterDeck(f) {
+  activeFilter = f;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('pill-' + f).classList.add('active');
+  const labels = {all:'Full deck', know:'Know it deck', skip:'Skipped deck', nope:'Study more deck'};
+  document.getElementById('deck-label').textContent = labels[f];
+  initDeck(f);
+}
+
+function updateUI() {
+  const total = deck.length;
+  document.getElementById('card-counter').textContent = 'Card ' + (current + 1) + ' of ' + total;
+  document.getElementById('total-count').textContent = ALL_CARDS.length + ' terms total';
+  updateScorePills();
+  updateProgressBar();
+}
+
+function updateScorePills() {
+  document.getElementById('cnt-all').textContent = ALL_CARDS.length;
+  document.getElementById('cnt-know').textContent = scores.know;
+  document.getElementById('cnt-skip').textContent = scores.skip;
+  document.getElementById('cnt-nope').textContent = scores.nope;
+}
+
+function updateProgressBar() {
+  const total = ALL_CARDS.length;
+  if (total === 0) return;
+  const done = scores.know + scores.skip + scores.nope;
+  if (done > 0) document.getElementById('scorebar').style.display = 'flex';
+  document.getElementById('bar-know').style.width = (scores.know / total * 100).toFixed(1) + '%';
+  document.getElementById('bar-skip').style.width = (scores.skip / total * 100).toFixed(1) + '%';
+  document.getElementById('bar-nope').style.width = (scores.nope / total * 100).toFixed(1) + '%';
+}
+
+function showFinished() {
+  document.getElementById('study-area').style.display = 'none';
+  document.getElementById('finished-area').style.display = 'flex';
+  document.getElementById('final-know').textContent = scores.know;
+  document.getElementById('final-skip').textContent = scores.skip;
+  document.getElementById('final-nope').textContent = scores.nope;
+  const pct = ALL_CARDS.length > 0 ? Math.round(scores.know / ALL_CARDS.length * 100) : 0;
+  let msg = '';
+  if (pct >= 90) msg = 'Outstanding! You know almost all of these terms.';
+  else if (pct >= 70) msg = 'Great work! Review the ones you missed to get to 100%.';
+  else if (pct >= 50) msg = 'Good start — use the "Study more" deck to keep improving.';
+  else msg = 'Keep studying — each pass through the deck will improve your recall!';
+  document.getElementById('finish-msg').textContent = msg;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === '1') mark('nope');
+  else if (e.key === '2') mark('skip');
+  else if (e.key === '3') mark('know');
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+});
+
+initDeck('all');
+</script>
+</body>
+</html>
